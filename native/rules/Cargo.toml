@@ -1,0 +1,19 @@
+[package]
+name = "rules"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+riichienv-core = { path = "upstream/riichienv-core", version = "=0.4.12" }
+# Replay uses the same StdRng and shuffle as RiichiEnv's v0.4.12 lockfile.
+rand = "=0.10.4"
+jni = "=0.21.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+strip = "debuginfo"

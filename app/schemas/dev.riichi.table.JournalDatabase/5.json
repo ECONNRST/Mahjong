@@ -1,0 +1,215 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 5,
+    "identityHash": "6c40c8ec39ce699aef3d91390d1c6898",
+    "entities": [
+      {
+        "tableName": "games",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `seed` INTEGER NOT NULL, `created` INTEGER NOT NULL, `version` TEXT NOT NULL, `nextStep` INTEGER NOT NULL, `done` INTEGER NOT NULL, `pendingMark` INTEGER NOT NULL, `parentId` INTEGER, `forkStep` INTEGER, `wind` INTEGER, `kyoku` INTEGER, `honba` INTEGER, `score` INTEGER, `resumeOrder` INTEGER NOT NULL DEFAULT 0, `explicitPaused` INTEGER NOT NULL DEFAULT 0, `rightScore` INTEGER, `acrossScore` INTEGER, `leftScore` INTEGER, `scoresPending` INTEGER NOT NULL DEFAULT 0, `south` INTEGER NOT NULL DEFAULT 0, `simple` INTEGER NOT NULL DEFAULT 0, `assisted` INTEGER NOT NULL DEFAULT 0)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seed",
+            "columnName": "seed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "created",
+            "columnName": "created",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "version",
+            "columnName": "version",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nextStep",
+            "columnName": "nextStep",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "done",
+            "columnName": "done",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pendingMark",
+            "columnName": "pendingMark",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "parentId",
+            "columnName": "parentId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "forkStep",
+            "columnName": "forkStep",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "wind",
+            "columnName": "wind",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "kyoku",
+            "columnName": "kyoku",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "honba",
+            "columnName": "honba",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "score",
+            "columnName": "score",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "resumeOrder",
+            "columnName": "resumeOrder",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "explicitPaused",
+            "columnName": "explicitPaused",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "rightScore",
+            "columnName": "rightScore",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "acrossScore",
+            "columnName": "acrossScore",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "leftScore",
+            "columnName": "leftScore",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "scoresPending",
+            "columnName": "scoresPending",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "south",
+            "columnName": "south",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "simple",
+            "columnName": "simple",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "assisted",
+            "columnName": "assisted",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "batches",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`gameId` INTEGER NOT NULL, `step` INTEGER NOT NULL, `choices` TEXT NOT NULL, `board` TEXT, `selected` INTEGER NOT NULL, `marked` INTEGER NOT NULL, PRIMARY KEY(`gameId`, `step`), FOREIGN KEY(`gameId`) REFERENCES `games`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "fields": [
+          {
+            "fieldPath": "gameId",
+            "columnName": "gameId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "step",
+            "columnName": "step",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "choices",
+            "columnName": "choices",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "board",
+            "columnName": "board",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "selected",
+            "columnName": "selected",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "marked",
+            "columnName": "marked",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "gameId",
+            "step"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "games",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "gameId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6c40c8ec39ce699aef3d91390d1c6898')"
+    ]
+  }
+}

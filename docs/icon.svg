@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" fill="none">
+  <title>立直牌桌</title>
+  <defs>
+    <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="31" y2="108">
+      <stop stop-color="#AF7042"/>
+      <stop offset=".5" stop-color="#744025"/>
+      <stop offset="1" stop-color="#482315"/>
+    </linearGradient>
+    <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="20" y1="12" x2="63" y2="97">
+      <stop stop-color="#356354"/>
+      <stop offset=".5" stop-color="#173F35"/>
+      <stop offset="1" stop-color="#091C1B"/>
+    </linearGradient>
+    <linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="43" y1="19" x2="52" y2="82">
+      <stop stop-color="#FFFFF3"/>
+      <stop offset=".5" stop-color="#FFF6DB"/>
+      <stop offset="1" stop-color="#EACF9F"/>
+    </linearGradient>
+  </defs>
+  <path d="M0,0H108V108H0Z" fill="url(#g1)"/>
+  <path d="M0,0L12,12M96,12L108,0M96,96L108,108M12,96L0,108" stroke-width="1.2" stroke="#412010"/>
+  <path d="M4,4H104V104H4Z" stroke-width="0.9" stroke="#9F643D" stroke-opacity="0.407843137254902"/>
+  <path d="M15,9H93Q99,9 99,15V93Q99,99 93,99H15Q9,99 9,93V15Q9,9 15,9" stroke-width="1.3" fill="#130E09" stroke="#CB8F58"/>
+  <path d="M15,12H93Q97,12 97,16V93Q97,97 93,97H15Q11,97 11,93V16Q11,12 15,12" fill="url(#g2)"/>
+  <g transform="rotate(-9 54 54)">
+    <path d="M34,28H74Q83,28 83,36V84Q83,93 74,93H34Q26,93 26,84V36Q26,28 34,28Z" fill="#060200" fill-opacity="0.4"/>
+    <path d="M34,26H74Q81,26 81,34V83Q81,90 74,90H34Q27,90 27,83V34Q27,26 34,26Z" fill="#B86A1B"/>
+    <path d="M27,71H81V81Q81,88 74,88H34Q27,88 27,81Z" fill="#ECA844"/>
+    <path d="M27,71H81V79Q81,85 74,85H34Q27,85 27,79Z" fill="#C79C60"/>
+    <path d="M34,19H74Q81,19 81,27V76Q81,82 74,82H34Q27,82 27,76V27Q27,19 34,19Z" fill="url(#g3)"/>
+    <path d="M52,26L59,28L57,39L73,37L70,61L56,62L56,76L51,77L51,62L37,64L34,39L51,39Z M40,45L51,44L51,56L41,57Z M57,44L66,43L65,56L56,56Z" fill-rule="evenodd" fill="#BB2B1A"/>
+  </g>
+</svg>

@@ -1,0 +1,194 @@
+name: Android ARM64
+
+on:
+  push:
+    branches: [main]
+    tags: [v1.0]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      transfer: ${{ steps.transfer.outputs.key }}
+      digest: ${{ steps.transfer.outputs.digest }}
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - id: source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build ARM64 and run native, JVM, lint and APK checks
+        shell: bash
+        env:
+          RIICHI_ABI: arm64-v8a
+          RUSTUP_TOOLCHAIN: 1.92.0
+          NDK_VERSION: 28.2.13676358
+          JOBS: '2'
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-35' 'build-tools;35.0.0' "ndk;$NDK_VERSION"
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-linux-android
+          bash tools/android-build.sh
+          bash checks/lan/loopback.sh
+          echo "PASS LAN matches (four clients, east and south)" >> build/checks.txt
+          test -s build/release.apk
+          test -s build/checks.txt
+
+          cat build/checks.txt
+
+      # Pass just the unsigned APK to a fresh runner. Never publish it as an artifact.
+      - name: Identify the verified signing input
+        id: transfer
+        if: >-
+          (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) ||
+          (github.ref == 'refs/tags/v1.0' && github.event_name == 'push' && github.event.created)
+        run: |
+          echo "key=sign-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum build/release.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Transfer the unsigned APK through a run-specific cache
+        if: steps.transfer.outputs.key != ''
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          key: ${{ steps.transfer.outputs.key }}
+          path: build/release.apk
+
+  sign:
+    needs: verify
+    if: >-
+      needs.verify.outputs.transfer != '' &&
+      ((github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) ||
+       (github.ref == 'refs/tags/v1.0' && github.event_name == 'push' && github.event.created))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: release
+      deployment: false
+    outputs:
+      transfer: ${{ steps.digest.outputs.key }}
+      digest: ${{ steps.digest.outputs.sha256 }}
+    steps:
+      # Keep Gradle, Cargo and all third-party build inputs off the signing runner.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+          sparse-checkout: tools/sign-release.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Fetch only this run's APK
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          key: ${{ needs.verify.outputs.transfer }}
+          path: build/release.apk
+          fail-on-cache-miss: true
+
+      - name: Match the APK to the verified build
+        env:
+          EXPECTED: ${{ needs.verify.outputs.digest }}
+        run: |
+          test -f build/release.apk && test ! -L build/release.apk
+          test "$(sha256sum build/release.apk | cut -d' ' -f1)" = "$EXPECTED"
+
+      - name: Ensure Android Build Tools 35 are available
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -x "$tools/apksigner" || ! -x "$tools/zipalign" || ! -x "$tools/aapt" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'build-tools;35.0.0'
+          fi
+
+      - name: Sign and verify the production APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash tools/sign-release.sh build/release.apk signed/release.apk
+
+      - name: Check the signed APK and record its SHA-256
+        id: digest
+        working-directory: signed
+        run: |
+          sha256sum -c release.apk.sha256
+          echo "key=release-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(cut -d' ' -f1 release.apk.sha256)" >> "$GITHUB_OUTPUT"
+          echo "### ARM64 · release.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA-256 · $(cut -d' ' -f1 release.apk.sha256)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pass only the signed APK to the publishing runner
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          key: ${{ steps.digest.outputs.key }}
+          path: signed/release.apk
+
+  publish:
+    needs: [verify, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency: publish-v1.0
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the signed APK without any signing credentials
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          key: ${{ needs.sign.outputs.transfer }}
+          path: signed/release.apk
+          fail-on-cache-miss: true
+
+      - name: Publish release.apk to GitHub Releases
+        working-directory: signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_COMMIT: ${{ needs.verify.outputs.commit }}
+          EXPECTED: ${{ needs.sign.outputs.digest }}
+          TAG: v1.0
+        run: |
+          set -euo pipefail
+          test -f release.apk && test ! -L release.apk
+          test "$(sha256sum release.apk | cut -d' ' -f1)" = "$EXPECTED"
+          api="repos/$GITHUB_REPOSITORY"
+
+          # Published versions stay tied to their original commits, including on reruns.
+          existing=$(gh api "$api/releases" --paginate | jq -r '.[] | select(.tag_name == env.TAG) | .id')
+          if [[ -n "$existing" ]]; then
+            gh api "$api/releases/$existing" | jq -e '
+              .draft == false and .prerelease == false and
+              (.assets | length == 1) and .assets[0].name == "release.apk" and
+              .assets[0].state == "uploaded"' >/dev/null
+            echo "Already published $TAG. Bump the version to publish a new build." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # If the tag was created manually, it must identify this exact build.
+          ref=$(gh api "$api/git/matching-refs/tags/$TAG" | jq -r '.[] | select(.ref == ("refs/tags/" + env.TAG)) | .ref')
+          if [[ -n "$ref" ]]; then
+            test "$(gh api "$api/commits/$TAG" --jq .sha)" = "$VERIFIED_COMMIT"
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$VERIFIED_COMMIT" --latest \
+            --title '立直牌桌 1.0' \
+            --notes "适用于 Android 8.0 及以上的 ARM64 设备。下载 release.apk 即可安装。
+
+          SHA-256 · $EXPECTED" release.apk
+
+          test "$(gh api "$api/commits/$TAG" --jq .sha)" = "$VERIFIED_COMMIT"
+          gh api "$api/releases/tags/$TAG" | jq -e --arg digest "sha256:$EXPECTED" '
+            .draft == false and .prerelease == false and
+            (.assets | length == 1) and .assets[0].name == "release.apk" and
+            .assets[0].state == "uploaded" and .assets[0].digest == $digest' >/dev/null
+          echo "[Download release.apk]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/release.apk)" >> "$GITHUB_STEP_SUMMARY"

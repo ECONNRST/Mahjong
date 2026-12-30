@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">立直牌桌</string>
+    <style name="GameTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0A1B19</item>
+        <item name="android:colorAccent">#DAAF6F</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowDisablePreview">false</item>
+    </style>
+</resources>

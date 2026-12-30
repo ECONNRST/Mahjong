@@ -1,0 +1,12 @@
+// Load the host JNI build only for this integration run.
+allprojects {
+    afterEvaluate { project ->
+        if (project.name == 'app') {
+            android.sourceSets.test.java.srcDir rootProject.file('checks/lan/src')
+            tasks.withType(Test).configureEach {
+                systemProperty 'java.library.path', rootProject.file('native/rules/target/release').absolutePath
+                testLogging.showStandardStreams = true
+            }
+        }
+    }
+}

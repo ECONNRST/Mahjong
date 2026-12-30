@@ -1,0 +1,62 @@
+立直牌桌 · 从庭院到牌桌
+檐下秋晴 / 灯下听雨 / 竹影 / 枫川 / 暗潮 / 追风
+
+AI-generated instrumental music with ACE Music V1 Flash (https://acemusic.ai).
+音乐由本项目使用 ACE Music V1 Flash 原创生成，后经剪谱、选段、调速、分轨、均衡、混音及循环处理。
+使用自部署的 0.4.3 推理服务，模型版本 24af681c6be59f85cca8213a898de2e0b854ea04。
+未使用其他游戏的歌曲、录音或乐谱。本包不包含模型权重。
+模型来源及许可
+https://github.com/ACE-Music/ACE-Music-V1-Flash/tree/v0.4.3
+https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/24af681c6be59f85cca8213a898de2e0b854ea04/LICENSE
+分轨处理使用 TorchAudio Hybrid Demucs，后期处理使用 FFmpeg、soxr、Rubber Band 及 Python 音频工具。
+https://docs.pytorch.org/audio/2.8/tutorials/hybrid_demucs_tutorial.html
+对外发行前请核对当时的许可和署名要求。
+
+《檐下秋晴》和《暗潮》各用一份新的原创引导谱。《檐下秋晴》保留模型演奏。
+《暗潮》新写的木管答句、弦乐、竖琴、拨奏低音和打击使用下列 VSCO 2 CE 和 VCSL 采样。
+《追风》强攻版在原曲上局部减轻鼓花。原四首的四条日常和七条其他立直编配与乐队版相同。
+
+立直牌桌 · 采样乐器与重配说明
+
+以项目内 ACE Music V1 Flash 生成的原创 ABC 为材料。对齐小节与弱起，校正跨段连音，重新安排力度、触键、时值、伴奏和声部。采样乐器经移调、选层、分轨、均衡和混音。此说明同时列出录音室试制版本使用的乐器。具体每首的声部见配套制作记录。音源库及原始单音不随包分发。
+
+Salamander Grand Piano V3 · Alexander Holm
+Yamaha C5，FreePats 的 SF2 版本 V3+2020-06-02。使用 FluidSynth 渲染旋律及伴奏。
+https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html#SalamanderGrandPiano
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+
+Wurlitzer EP200 · Greg Sullivan，SFZ 由 kinwie 转制
+《灯下听雨》的电钢琴。采用映射中的按键、力度区、校音与增益，另设释音和声像。
+https://github.com/sfzinstruments/GregSullivan.E-Pianos/tree/8c3e581acda3594b553948ff0222d4f84a698376
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+
+Spanish Classical Guitar · Roberto，FreePats
+https://freepats.zenvoid.org/Guitar/acoustic-guitar.html
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Finger Bass YR · Andrea Biasior，FreePats
+https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+FluidSynth 2.3.4
+https://www.fluidsynth.org/
+
+乐队重奏、牌桌精修及重奏再混所用的补充采样
+
+Versilian Community Sample Library · Versilian Studios / Sam Gossner 等
+软槌颤音琴、沙锤、踩镲、吊镲、木块、康加鼓、军鼓、鼓棒、大鼓、嗵鼓及手鼓。
+https://versilian-studios.com/vcsl/
+https://github.com/sgossner/VCSL/tree/7f9e4b50cf48d03092cbcb8091c77bc67cd81409
+
+Versilian Chamber Orchestra 2 Community Edition · Versilian Studios / Sam Gossner 等
+西洋长笛的颤音、平吹和短音，竖琴、中提琴组及低音提琴拨奏。
+https://versilian-studios.com/vsco-community/
+https://github.com/sgossner/VSCO-2-CE/tree/6dd651d55dde97fd4028699be9d4481f26917891
+
+以上两库采用 CC0 1.0。单音经过调音、换奏法、力度轮换、移调、截取余音、均衡、空间及混音处理。
+https://creativecommons.org/publicdomain/zero/1.0/
+没有使用成曲、循环乐句或他人的演奏段落。每个采样的版本和哈希见 docs/bgm-data/orchestra-sources.json。
